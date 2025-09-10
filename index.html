@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f9fc;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.5rem;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      text-align: center;
+    }
+    .card h2 { margin-bottom: 10px; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #1d4ed8; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    table, th, td { border: 1px solid #ddd; }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    .map {
+      width: 100%;
+      height: 300px;
+      background: #e5e7eb;
+      border-radius: 15px;
+      margin-top: 10px;
+      position: relative;
+    }
+    .vehicle {
+      width: 20px;
+      height: 20px;
+      background: red;
+      border-radius: 50%;
+      position: absolute;
+    }
+    .bed-available { background: #10b981; color: white; padding: 5px; border-radius: 5px; }
+    .bed-occupied { background: #ef4444; color: white; padding: 5px; border-radius: 5px; }
+    footer {
+      margin-top: auto;
+      background: #2563eb;
+      color: white;
+      text-align: center;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+<header>🏥 Hospital Dashboard</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Bed Management</h2>
+    <p>Total Beds: <span id="totalBeds">20</span></p>
+    <p>Available: <span id="availableBeds" class="bed-available">15</span></p>
+    <p>Occupied: <span id="occupiedBeds" class="bed-occupied">5</span></p>
+    <button onclick="bookBed()">Book a Bed</button>
+    <button onclick="releaseBed()">Release a Bed</button>
+  </div>
+
+  <div class="card">
+    <h2>Emergency Dispatch</h2>
+    <button onclick="callEmergency()">🚑 Emergency Call</button>
+    <div class="map" id="map"></div>
+  </div>
+
+  <div class="card">
+    <h2>Online Appointments</h2>
+    <form onsubmit="addAppointment(event)">
+      <input type="text" id="patientName" placeholder="Patient Name" required><br><br>
+      <input type="datetime-local" id="appointmentTime" required><br><br>
+      <button type="submit">Book Appointment</button>
+    </form>
+    <table id="appointmentsTable">
+      <tr><th>Name</th><th>Time</th><th>Action</th></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Notifications</h2>
+    <button onclick="sendNotification()">Send Alert</button>
+    <p id="notificationLog">No notifications sent yet.</p>
+  </div>
+
+  <div class="card">
+    <h2>Doctor Availability</h2>
+    <ul id="doctorsList">
+      <li>Dr. Smith - Available</li>
+      <li>Dr. Jane - Surgery</li>
+      <li>Dr. Lee - Available</li>
+    </ul>
+  </div>
+</div>
+
+<footer>© 2025 Hospital Management System</footer>
+
+<script>
+  let totalBeds = 20;
+  let occupiedBeds = 5;
+  updateBeds();
+
+  function updateBeds() {
+    document.getElementById('totalBeds').textContent = totalBeds;
+    document.getElementById('occupiedBeds').textContent = occupiedBeds;
+    document.getElementById('availableBeds').textContent = totalBeds - occupiedBeds;
+  }
+  function bookBed() {
+    if (occupiedBeds < totalBeds) {
+      occupiedBeds++;
+      updateBeds();
+      alert('Bed booked successfully!');
+    } else alert('No available beds!');
+  }
+  function releaseBed() {
+    if (occupiedBeds > 0) {
+      occupiedBeds--;
+      updateBeds();
+      alert('Bed released!');
+    } else alert('No occupied beds to release.');
+  }
+
+  // Emergency dispatch simulation
+  function callEmergency() {
+    const map = document.getElementById('map');
+    const vehicle = document.createElement('div');
+    vehicle.className = 'vehicle';
+    map.appendChild(vehicle);
+    let pos = 0;
+    const move = setInterval(() => {
+      if (pos >= map.offsetWidth - 20) {
+        clearInterval(move);
+        alert('Emergency vehicle arrived!');
+      } else {
+        pos += 5;
+        vehicle.style.left = pos + 'px';
+        vehicle.style.top = Math.min(pos / 2, map.offsetHeight - 20) + 'px';
+      }
+    }, 100);
+  }
+
+  // Appointments
+  function addAppointment(e) {
+    e.preventDefault();
+    const name = document.getElementById('patientName').value;
+    const time = document.getElementById('appointmentTime').value;
+    const table = document.getElementById('appointmentsTable');
+    const row = table.insertRow();
+    row.insertCell(0).textContent = name;
+    row.insertCell(1).textContent = time;
+    const action = row.insertCell(2);
+    const btn = document.createElement('button');
+    btn.textContent = 'Cancel';
+    btn.onclick = () => table.deleteRow(row.rowIndex);
+    action.appendChild(btn);
+    document.getElementById('patientName').value = '';
+    document.getElementById('appointmentTime').value = '';
+  }
+
+  // Notifications
+  function sendNotification() {
+    const log = document.getElementById('notificationLog');
+    const now = new Date().toLocaleString();
+    log.textContent = 'Notification sent at ' + now;
+    alert('Notification sent to all doctors and staff!');
+  }
+</script>
+</body>
+</html>
